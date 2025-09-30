@@ -1,45 +1,35 @@
-class EmployeePage {
-    get btnAdd() { return $('button.oxd-button--secondary*=Add'); }
-    get inputFirstName() { return $('input[name="firstName"]'); }
-    get inputLastName() { return $('input[name="lastName"]'); }
-    get inputEmployeeId() { return $('input.oxd-input.oxd-input--active'); }
-    get btnSave() { return $('button.oxd-button--secondary*=Save'); }
-    get tabEmployeeList() { return $('=Employee List'); }
-    get inputSearchName() { return $('input[placeholder="Type for hints..."]'); }
-    get btnSearch() { return $('button.oxd-button--secondary*=Search'); }
-    get tableResults() { return $('div.oxd-table.orangehrm-employee-list'); }
+const { Given, When, Then } = require('@cucumber/cucumber');
+const employeePage = require('../pageobjects/Employee.page');
+const LoginPage = require('../pageobjects/login.page');
 
-    async openEmployeeList() {
-        await browser.url('https://opensource-demo.orangehrmlive.com/web/index.php/pim/viewEmployeeList');
-    }
+Given('estoy logueado como administrador', async () => {
+    await LoginPage.open();
+    await LoginPage.login('Admin', 'admin123');
+});
 
-    async clickAddEmployee() {
-        await this.btnAdd.click();
-    }
+Given('estoy en la página de lista de empleados', async () => {
+    await employeePage.openEmployeeList();
+});
 
-    async fillEmployeeForm(firstName, lastName, employeeId) {
-        await this.inputFirstName.setValue(firstName);
-        await this.inputLastName.setValue(lastName);
-        await this.inputEmployeeId.setValue(employeeId);
-    }
+When('inicio el formulario para añadir un nuevo empleado con credenciales', async () => {
+    await employeePage.clickAddEmployee();
+});
 
-    async saveEmployee() {
-        await this.btnSave.click();
-    }
+When('relleno el formulario con nombre {string}, apellido {string}, id {string}, usuario {string} y contraseña {string}', 
+    async (firstName, lastName, employeeId, username, password) => {
+    await employeePage.fillEmployeeFormWithCredentials(firstName, lastName, employeeId, username, password);
+    await employeePage.saveEmployee();
+});
 
-    async goToEmployeeListTab() {
-        await this.tabEmployeeList.click();
-    }
+When('cierro sesión', async () => {
+    await employeePage.logout();
+});
 
-    async searchEmployeeByName(name) {
-        await this.inputSearchName.setValue(name);
-        await this.btnSearch.click();
-    }
+When('inicio sesión con usuario {string} y contraseña {string}', async (username, password) => {
+    await LoginPage.open();
+    await LoginPage.login(username, password);
+});
 
-    async isEmployeeInList() {
-        await browser.pause(3000); // Tiempo para que aparezca en la lista
-        return await this.tableResults.isDisplayed();
-    }
-}
-
-module.exports = new EmployeePage();
+Then('debería ver el dashboard', async () => {
+    await expect(browser).toHaveUrl('https://opensource-demo.orangehrmlive.com/web/index.php/dashboard/index');
+});

@@ -138,6 +138,7 @@ exports.config = {
         require: [
             './features/step-definitions/employee.steps.js',
             './features/step-definitions/login.steps.js',
+            './features/step-definitions/EmployeeLogin.steps.js',
         ],
         // <boolean> show full backtrace for errors
         backtrace: false,
